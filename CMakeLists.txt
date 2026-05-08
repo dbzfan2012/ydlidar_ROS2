@@ -1,52 +1,66 @@
-cmake_minimum_required(VERSION 2.8.3)
+cmake_minimum_required(VERSION 3.8)
 project(ydlidar)
 
-add_definitions(-std=c++11) # Use C++11
+if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+  add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
 
-find_package(catkin REQUIRED COMPONENTS
-  rosconsole
-  roscpp
-  sensor_msgs
-)
+set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-#add_subdirectory(sdk)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
 
-set(SDK_PATH "./sdk/")
+set(SDK_PATH "${CMAKE_CURRENT_SOURCE_DIR}/sdk")
 
-FILE(GLOB SDK_SRC 
+file(GLOB SDK_SRC
   "${SDK_PATH}/src/impl/unix/*.cpp"
   "${SDK_PATH}/src/*.cpp"
 )
 
-catkin_package()
-
 include_directories(
-  ${catkin_INCLUDE_DIRS}
-  ${PROJECT_SOURCE_DIR}/src
-  ${PROJECT_SOURCE_DIR}/sdk/include
-  ${PROJECT_SOURCE_DIR}/sdk/src
+  ${CMAKE_CURRENT_SOURCE_DIR}/src
+  ${SDK_PATH}/include
+  ${SDK_PATH}/src
 )
 
-add_executable(ydlidar_node src/ydlidar_node.cpp  ${SDK_SRC})
+add_executable(ydlidar_node
+  src/ydlidar_node.cpp
+  ${SDK_SRC}
+)
+ament_target_dependencies(ydlidar_node rclcpp sensor_msgs)
+
 add_executable(ydlidar_client src/ydlidar_client.cpp)
+ament_target_dependencies(ydlidar_client rclcpp sensor_msgs)
 
-target_link_libraries(ydlidar_node
-   ${catkin_LIBRARIES} 
- )
-target_link_libraries(ydlidar_client
-   ${catkin_LIBRARIES} 
- )
+add_executable(ydlidar_sdk_test
+  test/main.cpp
+  test/laser_test.cpp
+  ${SDK_SRC}
+)
+target_include_directories(ydlidar_sdk_test PRIVATE
+  ${SDK_PATH}/include
+  ${SDK_PATH}/src
+)
+if(NOT WIN32)
+  target_link_libraries(ydlidar_sdk_test rt pthread)
+endif()
 
-install(TARGETS ydlidar_node ydlidar_client
-  ARCHIVE DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  LIBRARY DESTINATION ${CATKIN_PACKAGE_LIB_DESTINATION}
-  RUNTIME DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+install(TARGETS
+  ydlidar_node
+  ydlidar_client
+  ydlidar_sdk_test
+  DESTINATION lib/${PROJECT_NAME}
 )
 
-
-install(DIRECTORY launch startup sdk
-  DESTINATION ${CATKIN_PACKAGE_SHARE_DESTINATION}
+install(DIRECTORY
+  launch
+  config
+  startup
+  sdk
+  DESTINATION share/${PROJECT_NAME}
   USE_SOURCE_PERMISSIONS
 )
 
-
+ament_package()

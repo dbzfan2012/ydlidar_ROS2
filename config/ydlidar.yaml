@@ -1,0 +1,16 @@
+/**/ydlidar_node:
+  ros__parameters:
+    port: /dev/serial/by-id/usb-Silicon_Labs_CP2102_USB_to_UART_Bridge_Controller_0001-if00-port0
+    baudrate: 128000
+    frame_id: laser_link
+    low_exposure: false
+    angle_fixed: true
+    heartbeat: false
+    resolution_fixed: true
+    angle_min: -180.0
+    angle_max: 180.0
+    range_min: 0.08
+    range_max: 16.0
+    ignore_array: ""
+    samp_rate: 9
+    frequency: 7.0

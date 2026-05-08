@@ -1,91 +1,113 @@
 # YDLIDAR
-Package for lidar sensor.
 
-Parameters
-=====================================================================
-port (string, default: /dev/ydlidar)
+ROS 2 package for YDLIDAR sensors.
 
-    serial port name used in your system. 
+## Build
 
-baudrate (int, default: 115200)
+Build from your ROS 2 workspace root:
 
-    serial port baud rate. 
+```bash
+colcon build --packages-select ydlidar
+```
 
-frame_id (string, default: laser_frame)
+## Run
 
-    frame ID for the device. 
+Run the driver with the default parameters:
 
-low_exposure (low_exposure, default: false)
+```bash
+ros2 run ydlidar ydlidar_node
+```
 
-    indicated whether the LIDAR has low light power mode. 
+Launch the driver with the packaged ROS 2 launch file:
 
-angle_fixed (bool, default: true)
+```bash
+ros2 launch ydlidar lidar.launch.py
+```
 
-    indicated whether the driver needs do angle compensation. 
+Launch the driver and RViz2 together:
 
-heartbeat (bool, default: false)
+```bash
+ros2 launch ydlidar lidar_view.launch.py
+```
 
-    indicated whether the LIDAR IS powered off. 
+Override parameters from the CLI:
 
-resolution_fixed (bool, default: true)
+```bash
+ros2 run ydlidar ydlidar_node --ros-args -p port:=/dev/ttyUSB0 -p frame_id:=laser_frame
+```
 
-    indicated whether the LIDAR has a fixed angular resolution. 
+Use an alternate parameter file:
 
-angle_min (double, default: -180)
+```bash
+ros2 launch ydlidar lidar.launch.py params_file:=/path/to/ydlidar.yaml
+```
 
-    Min valid angle (°) for LIDAR data. 
+## Parameters
 
-angle_max (double, default: 180)
+`port` (`string`, default: `/dev/ydlidar`)
 
-    Max valid angle (°) for LIDAR data. 
+Serial port name used in your system.
 
-range_min (double, default: 0.08)
+`baudrate` (`int`, default: `115200`)
 
-    Min valid range (m) for LIDAR data. 
+Serial port baud rate.
 
-range_max (double, default: 16.0)
+`frame_id` (`string`, default: `laser_frame`)
 
-    Max valid range (m) for LIDAR data. 
+Frame ID for the device.
 
-ignore_array (string, default: "")
+`low_exposure` (`bool`, default: `false`)
 
-    Set the current angle range value to zero. 
+Indicates whether the LIDAR has low light power mode.
 
-samp_rate (int, default: 4)
+`angle_fixed` (`bool`, default: `true`)
 
-    the LIDAR sampling frequency.
+Indicates whether the driver needs angle compensation.
 
-frequency (double, default: 7)
+`heartbeat` (`bool`, default: `false`)
 
-    the LIDAR scanning frequency.
+Indicates whether heartbeat protection is enabled.
 
+`resolution_fixed` (`bool`, default: `true`)
 
+Indicates whether the LIDAR has a fixed angular resolution.
 
+`angle_min` (`double`, default: `-180.0`)
 
-Upgrade Log
-=====================================================================
-2018-04-16 version:1.3.1
+Minimum valid angle in degrees for LIDAR data.
 
-   1.Update SDK verison to 1.3.1
+`angle_max` (`double`, default: `180.0`)
 
-   2.Increase sampling frequency,scan frequency setting.
+Maximum valid angle in degrees for LIDAR data.
 
-   3.Unified coordinate system.
+`range_min` (`double`, default: `0.08`)
 
-   4.Repair X4,S4 LIDAR cannot be opened.
+Minimum valid range in meters for LIDAR data.
 
-   5.Increased G4 G4C F4Pro LIDAR power-off protection.
+`range_max` (`double`, default: `16.0`)
 
-   6.Increased S4B LIDAR low optical power setting.
+Maximum valid range in meters for LIDAR data.
 
-   7.Fix the wait time for closing ros node.
-   
-   8.Compensate for each laser point timestamp.
+`ignore_array` (`string`, default: `""`)
 
-   9.Unified profile, automatic correction lidar model.
+Comma-separated angle ranges to zero out.
 
+`samp_rate` (`int`, default: `9`)
 
+LIDAR sampling frequency.
 
+`frequency` (`double`, default: `7.0`)
 
+LIDAR scanning frequency.
 
+`range_error` (`double`, default: `0.2`)
 
+Range correction error value.
+
+`range_at_error` (`double`, default: `4.0`)
+
+Reference distance used by the range correction model.
+
+`baseline` (`double`, default: `0.035`)
+
+Baseline used by the range correction model.
